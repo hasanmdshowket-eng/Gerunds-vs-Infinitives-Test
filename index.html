@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KET/PET Practice Exam - Verbs + ing/to-infinitive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #15803d; /* Tailwind green-700 */
+            --light-green: #f0fdf4; /* Tailwind green-50 */
+            --accent-green: #22c55e; /* Tailwind green-500 */
+        }
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--light-green);
+            color: #333;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--light-green); }
+        ::-webkit-scrollbar-thumb { background: var(--primary-green); border-radius: 4px; }
+
+        .input-box {
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 2px solid var(--primary-green);
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .input-box:focus {
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+            border-color: var(--accent-green);
+        }
+
+        .correct-bg { background-color: #dcfce7 !important; border-color: #16a34a !important; color: #166534;}
+        .wrong-bg { background-color: #fee2e2 !important; border-color: #dc2626 !important; color: #991b1b;}
+
+        /* AI Chat Widget Styles */
+        #ai-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(21, 128, 61, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid var(--primary-green);
+            z-index: 50;
+            transform: translateY(120%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        #ai-widget.open { transform: translateY(0); }
+
+        .chat-msg { margin-bottom: 10px; padding: 10px; border-radius: 8px; max-width: 85%; font-size: 0.95rem; }
+        .ai-msg { background-color: #dcfce7; color: #166534; align-self: flex-start; border-bottom-left-radius: 0; }
+        .user-msg { background-color: var(--primary-green); color: white; align-self: flex-end; border-bottom-right-radius: 0; }
+
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-bottom: 3px solid var(--primary-green);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Sticky Header (Timer & Live Score) -->
+    <header class="sticky-header py-4 px-6 flex flex-col md:flex-row justify-between items-center transition-all">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-graduation-cap text-3xl text-green-700"></i>
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-green-800">KET · PET Practice Exam</h1>
+                <p class="text-sm text-green-600 font-medium">Verbs + -ing / to-infinitive | Grade 5 Bilingual</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6 mt-4 md:mt-0 bg-green-50 p-3 rounded-lg border border-green-200">
+            <div class="text-center px-4 border-r border-green-300">
+                <p class="text-xs text-green-600 uppercase font-bold tracking-wider">Time Remaining</p>
+                <p id="timer" class="text-2xl font-bold text-green-800 font-mono">45:00</p>
+            </div>
+            <div class="text-center px-4">
+                <p class="text-xs text-green-600 uppercase font-bold tracking-wider">Live Score</p>
+                <p class="text-2xl font-bold text-green-800"><span id="score-correct">0</span> / 50</p>
+            </div>
+            <div class="text-center px-4 border-l border-green-300">
+                <p class="text-xs text-green-600 uppercase font-bold tracking-wider">Progress</p>
+                <p class="text-xl font-bold text-green-800"><span id="score-percent">0</span>%</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto py-8 px-4">
+        
+        <!-- Instructions Card -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-600 mb-8 flex items-start gap-4">
+            <i class="fas fa-info-circle text-green-600 text-2xl mt-1"></i>
+            <div>
+                <h2 class="text-lg font-bold text-gray-800 mb-2">Instructions</h2>
+                <p class="text-gray-700 leading-relaxed">
+                    Click on <strong>ONE option</strong> (A, B, C or D) to answer each question. The system will lock your choice, automatically check your answer with a ✔ or ✘, and update your live score. You cannot change your answer after clicking. You have 45 minutes to complete the exam. <br>
+                    <span class="text-green-700 italic">คลิกเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (คุณไม่สามารถเปลี่ยนคำตอบได้หลังจากคลิกแล้ว)</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Exam Container -->
+        <div id="exam-container">
+            <!-- Sections will be injected here by JS -->
+        </div>
+
+        <!-- Action Bar -->
+        <div class="mt-10 mb-20 text-center">
+            <button onclick="finishExam()" class="bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 text-xl">
+                <i class="fas fa-check-double mr-2"></i> Submit & Get Grading Report
+            </button>
+        </div>
+
+    </main>
+
+    <!-- AI Tutor Widget button -->
+    <button onclick="toggleAI()" class="fixed bottom-6 right-6 bg-green-700 text-white p-4 rounded-full shadow-2xl hover:bg-green-800 transition transform hover:scale-110 z-40">
+        <i class="fas fa-robot text-2xl"></i>
+    </button>
+
+    <!-- AI Tutor Chat Window -->
+    <div id="ai-widget">
+        <div class="bg-green-700 text-white p-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h3 class="font-bold font-sans">AI Tutor</h3>
+            </div>
+            <button onclick="toggleAI()" class="text-white hover:text-green-200"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div id="chat-body" class="flex-1 p-4 overflow-y-auto bg-gray-50 flex flex-col gap-2" style="height: 300px;">
+            <div class="chat-msg ai-msg">
+                Hello! I am your AI Tutor. Need a hint on verbs + -ing or to-infinitive? Ask me, but remember—I won't give you the exact answers! 🌱
+            </div>
+        </div>
+        
+        <div class="p-3 bg-white border-t border-green-200 flex gap-2">
+            <input type="text" id="ai-input" placeholder="Ask for a hint..." class="flex-1 p-2 border border-green-300 rounded focus:outline-none focus:border-green-600 font-sans text-sm" onkeypress="if(event.key === 'Enter') sendAIMessage()">
+            <button onclick="sendAIMessage()" class="bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Grading Report Modal -->
+    <div id="report-modal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col m-4 border-t-8 border-green-700">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-green-800"><i class="fas fa-file-signature mr-2"></i> Official Grading Report</h2>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-red-500 text-xl"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto flex-1" id="report-content-wrapper">
+                <!-- Content to be exported will be cloned here -->
+                <div id="exportable-report">
+                    <div style="text-align:center; margin-bottom: 20px;">
+                        <h1 style="color: #15803d; font-family: 'Times New Roman', serif;">Student Performance Report</h1>
+                        <p style="font-size: 1.2rem;">KET · PET Practice Exam — Verbs + -ing / to-infinitive</p>
+                        <h2 style="color: #22c55e;">Final Score: <span id="final-score-text"></span></h2>
+                    </div>
+
+                    <h3 style="color: #15803d; border-bottom: 2px solid #15803d; padding-bottom: 5px; margin-top: 30px;">Section Breakdown</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;" border="1">
+                        <thead>
+                            <tr style="background-color: #f0fdf4; color: #15803d;">
+                                <th style="padding: 10px; border: 1px solid #22c55e;">Section</th>
+                                <th style="padding: 10px; border: 1px solid #22c55e;">Score</th>
+                                <th style="padding: 10px; border: 1px solid #22c55e;">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="section-breakdown-body">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+
+                    <h3 style="color: #15803d; border-bottom: 2px solid #15803d; padding-bottom: 5px;">Detailed Question Analysis</h3>
+                    <table style="width: 100%; border-collapse: collapse;" border="1">
+                        <thead>
+                            <tr style="background-color: #f0fdf4; color: #15803d;">
+                                <th style="padding: 10px; border: 1px solid #22c55e; width: 5%;">#</th>
+                                <th style="padding: 10px; border: 1px solid #22c55e; width: 10%;">Result</th>
+                                <th style="padding: 10px; border: 1px solid #22c55e; width: 10%;">Your Answer</th>
+                                <th style="padding: 10px; border: 1px solid #22c55e; width: 10%;">Correct</th>
+                                <th style="padding: 10px; border: 1px solid #22c55e; width: 65%;">Grammar Rule / Explanation (Why)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailed-analysis-body">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-gray-200 bg-gray-50 flex justify-end gap-4 rounded-b-xl">
+                <button onclick="closeModal()" class="px-6 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-100 font-bold">Close</button>
+                <button onclick="downloadWordDoc()" class="px-6 py-2 bg-blue-700 text-white rounded hover:bg-blue-800 font-bold flex items-center gap-2">
+                    <i class="fas fa-file-word"></i> Download Word Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // --- DATA DEFINITION ---
+        const examData = [
+            // SECTION A
+            { id: 1, section: "A", type: "ABC", title: "Section A: Reading Signs & Notices (KET style)", icon: "fa-map-signs",
+              q: "Sign on a shop door: “We have stopped selling plastic bags.” What does it mean?", 
+              options: ["A) The shop sells plastic bags now.", "B) The shop no longer sells plastic bags.", "C) The shop stopped to sell bags."], 
+              ans: "B", why: "stop + -ing = the action ended; they don't sell them any more." },
+            { id: 2, section: "A", q: "Library notice: “Please remember to return your books by Friday.”", 
+              options: ["A) Return the books — it is a task to do.", "B) You returned the books before.", "C) You may keep the books."], 
+              ans: "A", why: "remember + to = a task you must do." },
+            { id: 3, section: "A", q: "Bus notice: “The bus will stop to let passengers off here.”", 
+              options: ["A) The bus will never stop here.", "B) The bus pauses so people can get off.", "C) The bus has finished its route."], 
+              ans: "B", why: "stop + to = pause in order to do something." },
+            { id: 4, section: "A", q: "Classroom poster: “Try turning the page over for a hint.”", 
+              options: ["A) Turning the page is very hard.", "B) Try it as an experiment to get help.", "C) Don't turn the page."], 
+              ans: "B", why: "try + -ing = an experiment / a possible solution." },
+            { id: 5, section: "A", q: "Café sign: “I'll never forget opening this café in 1990.”", 
+              options: ["A) A happy memory of the past.", "B) A task they must do.", "C) They forgot to open it."], 
+              ans: "A", why: "forget + -ing = a memory of the past." },
+            { id: 6, section: "A", q: "Park sign: “Please stop feeding the ducks.”", 
+              options: ["A) Stop in order to feed the ducks.", "B) Do not feed the ducks any more.", "C) Feed the ducks here."], 
+              ans: "B", why: "stop + -ing = end the action." },
+            { id: 7, section: "A", q: "Hotel card: “Don't forget to leave your key at reception.”", 
+              options: ["A) You left the key already.", "B) A task to do before you leave.", "C) Keep the key."], 
+              ans: "B", why: "forget + to = a task to remember to do." },
+            { id: 8, section: "A", q: "Tech help screen: “Have you tried restarting your device?”", 
+              options: ["A) Restarting is too difficult.", "B) Try it as a solution.", "C) Never restart it."], 
+              ans: "B", why: "try + -ing = test a possible solution." },
+            { id: 9, section: "A", q: "Museum sign: “We stopped to take a photo of the statue.”", 
+              options: ["A) We no longer take photos.", "B) We paused in order to take a photo.", "C) We finished the tour."], 
+              ans: "B", why: "stop + to = pause for a purpose." },
+            { id: 10, section: "A", q: "Note: “I remember locking the door this morning.”", 
+              options: ["A) I have a memory of doing it.", "B) I must lock it later.", "C) I forgot the door."], 
+              ans: "A", why: "remember + -ing = a memory of a past action." },
+
+            // SECTION B
+            { id: 11, section: "B", type: "ABC", title: "Section B: Multiple-Choice Cloze (KET style)", icon: "fa-pen-to-square",
+              q: "He stopped _____ chocolate because the doctor told him to.", 
+              options: ["A) eating", "B) to eat", "C) eat"], 
+              ans: "A", why: "Action ended → stop + -ing." },
+            { id: 12, section: "B", q: "On the way home we stopped _____ some bread.", 
+              options: ["A) buy", "B) to buy", "C) buying"], ans: "B", why: "Paused for a purpose → stop + to." },
+            { id: 13, section: "B", q: "Have you tried _____ it off and on again?", 
+              options: ["A) turning", "B) to turn", "C) turn"], ans: "A", why: "Experiment / solution → try + -ing." },
+            { id: 14, section: "B", q: "I'm trying _____ Japanese, but it's very hard.", 
+              options: ["A) learning", "B) learn", "C) to learn"], ans: "C", why: "Difficult effort → try + to." },
+            { id: 15, section: "B", q: "Please remember _____ your homework tomorrow.", 
+              options: ["A) bringing", "B) to bring", "C) brought"], ans: "B", why: "A task to do → remember + to." },
+            { id: 16, section: "B", q: "I remember _____ this film when I was little.", 
+              options: ["A) watching", "B) to watch", "C) watch"], ans: "A", why: "A memory → remember + -ing." },
+            { id: 17, section: "B", q: "He forgot _____ the door and the cat got out.", 
+              options: ["A) locking", "B) to lock", "C) locks"], ans: "B", why: "Failed to do a task → forget + to." },
+            { id: 18, section: "B", q: "I'll never forget _____ my best friend in Grade 1.", 
+              options: ["A) to meet", "B) met", "C) meeting"], ans: "C", why: "Happy memory → forget + -ing." },
+            { id: 19, section: "B", q: "The teacher stopped _____ a question to the class.", 
+              options: ["A) to ask", "B) asking", "C) ask"], ans: "A", why: "Paused for a purpose → stop + to." },
+            { id: 20, section: "B", q: "She stopped _____ the newspaper and reads news online now.", 
+              options: ["A) to buy", "B) buying", "C) buy"], ans: "B", why: "Action ended → stop + -ing." },
+            { id: 21, section: "B", q: "Why don't you try _____ a different pencil?", 
+              options: ["A) to use", "B) use", "C) using"], ans: "C", why: "A possible solution → try + -ing." },
+            { id: 22, section: "B", q: "We tried _____ early, but the traffic stopped us.", 
+              options: ["A) leaving", "B) to leave", "C) left"], ans: "B", why: "Difficult effort → try + to." },
+            { id: 23, section: "B", q: "Did you remember _____ off the lights?", 
+              options: ["A) to turn", "B) turning", "C) turn"], ans: "A", why: "A task to do → remember + to." },
+            { id: 24, section: "B", q: "I forgot _____ you my new phone number — sorry!", 
+              options: ["A) giving", "B) to give", "C) gave"], ans: "B", why: "Missed a task → forget + to." },
+            { id: 25, section: "B", q: "I clearly remember _____ my keys on the table.", 
+              options: ["A) putting", "B) to put", "C) put"], ans: "A", why: "A memory → remember + -ing." },
+
+            // SECTION C
+            { id: 26, section: "C", type: "ABCD", title: "Section C: Open Cloze (PET style)", icon: "fa-list-check",
+              q: "After an hour, the teacher stopped _____ the students a short break.", 
+              options: ["A) to give", "B) giving", "C) give", "D) given"], ans: "A", why: "Paused for a purpose → stop + to." },
+            { id: 27, section: "C", q: "I've stopped _____ fizzy drinks; now I only drink water.", 
+              options: ["A) to drink", "B) drink", "C) drinking", "D) drank"], ans: "C", why: "Action ended → stop + -ing." },
+            { id: 28, section: "C", q: "If your plant looks dry, try _____ it more often.", 
+              options: ["A) to water", "B) watering", "C) water", "D) watered"], ans: "B", why: "Experiment / solution → try + -ing." },
+            { id: 29, section: "C", q: "She is trying _____ a perfect score, but the test is tough.", 
+              options: ["A) getting", "B) get", "C) got", "D) to get"], ans: "D", why: "Difficult effort → try + to." },
+            { id: 30, section: "C", q: "Don't forget _____ your library card; you'll need it.", 
+              options: ["A) bringing", "B) to bring", "C) bring", "D) brought"], ans: "B", why: "A task to do → forget + to." },
+            { id: 31, section: "C", q: "I'll always remember _____ the ocean for the first time.", 
+              options: ["A) to see", "B) saw", "C) seeing", "D) see"], ans: "C", why: "A memory → remember + -ing." },
+            { id: 32, section: "C", q: "He forgot _____ his sister at the station and she waited an hour.", 
+              options: ["A) to meet", "B) meeting", "C) met", "D) meet"], ans: "A", why: "Missed a task → forget + to." },
+            { id: 33, section: "C", q: "We stopped _____ a map because we were lost.", 
+              options: ["A) checking", "B) to check", "C) check", "D) checked"], ans: "B", why: "Paused for a purpose → stop + to." },
+            { id: 34, section: "C", q: "Have you tried _____ the volume? Maybe it's just too low.", 
+              options: ["A) to raise", "B) raise", "C) raised", "D) raising"], ans: "D", why: "A possible solution → try + -ing." },
+            { id: 35, section: "C", q: "Please remember _____ the door when you leave the lab.", 
+              options: ["A) closing", "B) close", "C) to close", "D) closed"], ans: "C", why: "A task to do → remember + to." },
+            { id: 36, section: "C", q: "I remember _____ my grandmother's stories every summer.", 
+              options: ["A) hearing", "B) to hear", "C) hear", "D) heard"], ans: "A", why: "A memory → remember + -ing." },
+            { id: 37, section: "C", q: "My brother stopped _____ video games to do his homework.", 
+              options: ["A) playing", "B) to play", "C) play", "D) played"], ans: "B", why: "Paused for a purpose → stop + to." },
+            { id: 38, section: "C", q: "We've stopped _____ that café; the new one is closer.", 
+              options: ["A) to visit", "B) visit", "C) visiting", "D) visited"], ans: "C", why: "Action ended → stop + -ing." },
+            { id: 39, section: "C", q: "I tried _____ him three times, but the line was busy.", 
+              options: ["A) calling", "B) call", "C) called", "D) to call"], ans: "D", why: "Made an effort, it was hard → try + to." },
+            { id: 40, section: "C", q: "Did you forget _____ the heater off? The room is freezing.", 
+              options: ["A) to turn", "B) turning", "C) turn", "D) turned"], ans: "A", why: "Missed a task → forget + to." },
+
+            // SECTION D
+            { id: 41, section: "D", type: "ABCD", title: "Section D: Conversations & Transformations (PET style)", icon: "fa-comments",
+              q: "A: “The room is too dark.”  B: “Have you tried _____ the curtains?”", 
+              options: ["A) to open", "B) opening", "C) open", "D) opened"], ans: "B", why: "Suggesting a solution → try + -ing." },
+            { id: 42, section: "D", q: "Choose the sentence meaning: ‘He paused his speech in order to drink water.’", 
+              options: ["A) He stopped drinking water.", "B) He stopped to drink water.", "C) He stopped to water.", "D) He stopped drink water."], ans: "B", why: "Purpose → stop + to." },
+            { id: 43, section: "D", q: "Which means: ‘I have a memory of posting the letter’?", 
+              options: ["A) I remember posting the letter.", "B) I remember to post the letter.", "C) I forgot posting the letter.", "D) I remember post the letter."], ans: "A", why: "Memory → remember + -ing." },
+            { id: 44, section: "D", q: "A: “Why are you so tired?”  B: “I'm trying _____ this huge book by Friday.”", 
+              options: ["A) finishing", "B) finish", "C) to finish", "D) finished"], ans: "C", why: "Difficult effort → try + to." },
+            { id: 45, section: "D", q: "Which sentence is correct?", 
+              options: ["A) She forgot to feeding the cat.", "B) She forgot feed the cat.", "C) She forgot to feed the cat.", "D) She forgot feeds the cat."], ans: "C", why: "Missed task → forget + to + base verb." },
+            { id: 46, section: "D", q: "Complete: ‘We no longer use that app.’ = ‘We have stopped _____ that app.’", 
+              options: ["A) to use", "B) using", "C) use", "D) used"], ans: "B", why: "Action ended → stop + -ing." },
+            { id: 47, section: "D", q: "A: “Did you lock up?”  B: “Yes, I clearly remember _____ the gate.”", 
+              options: ["A) to lock", "B) lock", "C) locking", "D) locked"], ans: "C", why: "Memory of past action → remember + -ing." },
+            { id: 48, section: "D", q: "Which means: ‘It's a task; don't forget it’?", 
+              options: ["A) Remember calling the dentist.", "B) Remember to call the dentist.", "C) Remember called the dentist.", "D) Remember call the dentist."], ans: "B", why: "Task to do → remember + to." },
+            { id: 49, section: "D", q: "A: “This puzzle is impossible!”  B: “Keep trying _____ it — you can do it.”", 
+              options: ["A) solving", "B) solve", "C) solved", "D) to solve"], ans: "D", why: "Making an effort at something hard → try + to." },
+            { id: 50, section: "D", q: "Choose the correct pair: ‘I _____ milk, so we have none, but I _____ it last week.’", 
+              options: ["A) forgot to / remember", "B) forgot / remembering", "C) forget / remembered", "D) forgot to buy / remember buying"], ans: "D", why: "Task missed → forget + to; memory → remember + -ing." }
+        ];
+
+        let userAnswers = {};
+        let isExamFinished = false;
+
+        // --- RENDER EXAM ---
+        function renderExam() {
+            const container = document.getElementById('exam-container');
+            let currentSection = "";
+            let html = "";
+
+            examData.forEach((item, index) => {
+                // Section Header
+                if (item.section !== currentSection) {
+                    currentSection = item.section;
+                    let titleItem = examData.find(x => x.section === currentSection && x.title);
+                    
+                    html += `
+                        <div class="mt-10 mb-6 border-b-2 border-green-700 pb-2 flex items-center gap-3">
+                            <div class="bg-green-700 text-white p-3 rounded-lg shadow-md">
+                                <i class="fas ${titleItem.icon} text-xl"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-green-900">${titleItem.title}</h2>
+                        </div>
+                    `;
+                }
+
+                // Question Card
+                html += `
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-200 mb-4 hover:shadow-md transition">
+                        <div class="flex flex-col md:flex-row gap-4 items-start">
+                            <div class="flex-shrink-0 bg-green-100 text-green-800 font-bold w-10 h-10 rounded-full flex items-center justify-center border border-green-300">
+                                ${item.id}
+                            </div>
+                            <div class="flex-1 w-full">
+                                <p class="text-lg font-medium text-gray-900 mb-3">${item.q}</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+                                    ${item.options.map(opt => {
+                                        const optChar = opt.charAt(0);
+                                        return `<button id="opt-btn-${item.id}-${optChar}" onclick="handleOptionClick(${item.id}, '${optChar}')" class="bg-gray-50 text-left text-gray-700 px-3 py-2 rounded border border-gray-200 text-sm hover:bg-green-50 hover:border-green-300 transition w-full cursor-pointer">${opt}</button>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center justify-center border-l border-gray-200 pl-4 ml-auto w-full md:w-20 min-h-[60px]">
+                                <div id="check-${item.id}" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 font-bold text-xl">
+                                    -
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- EXAM LOGIC ---
+        function handleOptionClick(id, val) {
+            if (isExamFinished) return;
+            if (userAnswers[id]) return; // Already answered, lock it
+
+            userAnswers[id] = val;
+            const item = examData.find(x => x.id === id);
+            const isCorrect = (val === item.ans);
+
+            // Update Buttons
+            item.options.forEach(opt => {
+                const optChar = opt.charAt(0);
+                const btn = document.getElementById(`opt-btn-${id}-${optChar}`);
+                if (!btn) return;
+                
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-green-50', 'hover:border-green-300', 'cursor-pointer');
+                btn.classList.add('cursor-not-allowed', 'opacity-70');
+
+                if (optChar === val) {
+                    // This is the one they clicked
+                    if (isCorrect) {
+                        btn.classList.replace('bg-gray-50', 'bg-green-100');
+                        btn.classList.replace('border-gray-200', 'border-green-500');
+                        btn.classList.replace('text-gray-700', 'text-green-800');
+                        btn.classList.add('font-bold');
+                    } else {
+                        btn.classList.replace('bg-gray-50', 'bg-red-100');
+                        btn.classList.replace('border-gray-200', 'border-red-500');
+                        btn.classList.replace('text-gray-700', 'text-red-800');
+                        btn.classList.add('font-bold');
+                    }
+                } else if (optChar === item.ans) {
+                    // Highlight the correct answer if they missed it
+                    btn.classList.replace('bg-gray-50', 'bg-green-50');
+                    btn.classList.replace('border-gray-200', 'border-green-400');
+                    btn.classList.replace('text-gray-700', 'text-green-700');
+                }
+            });
+
+            // Update Icon
+            const checkEl = document.getElementById(`check-${id}`);
+            if (isCorrect) {
+                checkEl.innerHTML = '<i class="fas fa-check text-green-600"></i>';
+                checkEl.className = "w-10 h-10 flex items-center justify-center rounded-full bg-green-100 border border-green-300";
+            } else {
+                checkEl.innerHTML = '<i class="fas fa-times text-red-600"></i>';
+                checkEl.className = "w-10 h-10 flex items-center justify-center rounded-full bg-red-100 border border-red-300";
+            }
+
+            updateLiveScore();
+        }
+
+        function updateLiveScore() {
+            let correct = 0;
+            examData.forEach(item => {
+                if (userAnswers[item.id] && userAnswers[item.id] === item.ans) {
+                    correct++;
+                }
+            });
+
+            document.getElementById('score-correct').innerText = correct;
+            document.getElementById('score-percent').innerText = Math.round((correct / 50) * 100);
+        }
+
+        // --- TIMER LOGIC ---
+        let timeRemaining = 45 * 60; // 45 minutes
+        let timerInterval;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                let m = Math.floor(timeRemaining / 60);
+                let s = timeRemaining % 60;
+                document.getElementById('timer').innerText = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+                
+                if (timeRemaining <= 300) {
+                    document.getElementById('timer').classList.replace('text-green-800', 'text-red-600');
+                    document.getElementById('timer').classList.add('animate-pulse');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        // --- GRADING & EXPORT ---
+        function finishExam() {
+            if (isExamFinished) return;
+            clearInterval(timerInterval);
+            isExamFinished = true;
+            
+            // Disable any unclicked options
+            examData.forEach(item => {
+                item.options.forEach(opt => {
+                    const optChar = opt.charAt(0);
+                    const btn = document.getElementById(`opt-btn-${item.id}-${optChar}`);
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.classList.remove('hover:bg-green-50', 'hover:border-green-300', 'cursor-pointer');
+                        btn.classList.add('cursor-not-allowed');
+                    }
+                });
+            });
+
+            generateReport();
+            document.getElementById('report-modal').classList.add('active');
+        }
+
+        function generateReport() {
+            let sections = { 'A': {c:0, t:10}, 'B': {c:0, t:15}, 'C': {c:0, t:15}, 'D': {c:0, t:10} };
+            let totalCorrect = 0;
+            let detailRows = "";
+
+            examData.forEach(item => {
+                let uAns = userAnswers[item.id] || "No Answer";
+                let isCorrect = (uAns === item.ans);
+                if (isCorrect) {
+                    sections[item.section].c++;
+                    totalCorrect++;
+                }
+
+                let resultMark = isCorrect ? "<span style='color:green'>✔ Correct</span>" : "<span style='color:red'>✘ Incorrect</span>";
+                let colorBg = isCorrect ? "#dcfce7" : "#fee2e2";
+
+                detailRows += `
+                    <tr style="background-color: ${colorBg};">
+                        <td style="padding: 8px; border: 1px solid #22c55e; text-align:center;">${item.id}</td>
+                        <td style="padding: 8px; border: 1px solid #22c55e; text-align:center;">${resultMark}</td>
+                        <td style="padding: 8px; border: 1px solid #22c55e; text-align:center; font-weight:bold;">${uAns}</td>
+                        <td style="padding: 8px; border: 1px solid #22c55e; text-align:center; font-weight:bold; color:#15803d;">${item.ans}</td>
+                        <td style="padding: 8px; border: 1px solid #22c55e;">${item.why}</td>
+                    </tr>
+                `;
+            });
+
+            // Update Header Score
+            let percent = Math.round((totalCorrect / 50) * 100);
+            document.getElementById('final-score-text').innerText = `${totalCorrect} / 50 (${percent}%)`;
+
+            // Section Rows
+            let sectionRows = "";
+            for (let sec in sections) {
+                let sP = Math.round((sections[sec].c / sections[sec].t) * 100);
+                sectionRows += `
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #22c55e; text-align:center; font-weight:bold;">Section ${sec}</td>
+                        <td style="padding: 8px; border: 1px solid #22c55e; text-align:center;">${sections[sec].c} / ${sections[sec].t}</td>
+                        <td style="padding: 8px; border: 1px solid #22c55e; text-align:center;">${sP}%</td>
+                    </tr>
+                `;
+            }
+
+            document.getElementById('section-breakdown-body').innerHTML = sectionRows;
+            document.getElementById('detailed-analysis-body').innerHTML = detailRows;
+        }
+
+        function closeModal() {
+            document.getElementById('report-modal').classList.remove('active');
+        }
+
+        function downloadWordDoc() {
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Exam Report</title><style>body{font-family:'Times New Roman',serif;} table{width:100%; border-collapse:collapse; margin-bottom: 20px;} th,td{border:1px solid #22c55e; padding:8px;} th{background-color:#f0fdf4; color:#15803d;} h1,h2,h3{color:#15803d;}</style></head><body>";
+            const footer = "</body></html>";
+            const sourceHTML = document.getElementById("exportable-report").innerHTML;
+            const source = header + sourceHTML + footer;
+            
+            const blob = new Blob(['\ufeff', source], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Exam_Grading_Report.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- AI TUTOR LOGIC (GEMINI API) ---
+        const apiKey = ""; // API Key provided at runtime by the environment
+        
+        function toggleAI() {
+            const w = document.getElementById('ai-widget');
+            w.classList.toggle('open');
+        }
+
+        function appendMessage(text, sender) {
+            const chatBody = document.getElementById('chat-body');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-msg ${sender === 'ai' ? 'ai-msg' : 'user-msg'}`;
+            msgDiv.innerText = text;
+            chatBody.appendChild(msgDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        async function sendAIMessage() {
+            const inputEl = document.getElementById('ai-input');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            appendMessage(userText, 'user');
+            inputEl.value = '';
+            
+            // Typing indicator
+            const chatBody = document.getElementById('chat-body');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-msg ai-msg typing-indicator';
+            typingDiv.innerHTML = '<i class="fas fa-ellipsis-h animate-pulse"></i>';
+            chatBody.appendChild(typingDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            try {
+                const response = await callGeminiAPI(userText);
+                chatBody.removeChild(typingDiv);
+                appendMessage(response, 'ai');
+            } catch (error) {
+                chatBody.removeChild(typingDiv);
+                appendMessage("Oops, my connection dropped. Please try asking again!", 'ai');
+            }
+        }
+
+        async function callGeminiAPI(promptText) {
+            const systemPrompt = `You are an AI Tutor for a B1/B2 English Exam focusing purely on verbs followed by '-ing' or 'to-infinitive'. 
+            The user is currently taking the exam.
+            YOUR MANDATE:
+            1. DO NOT EVER provide the direct answer (A, B, C, or D). 
+            2. Provide clear, academic, encouraging guided learning hints about the specific grammar rule. 
+            3. Differentiate meanings, e.g., 'stop to do' (purpose) vs 'stop doing' (cease action), or 'remember to do' (task) vs 'remember doing' (memory).
+            4. Keep responses concise (under 3-4 sentences). 
+            5. Be friendly but academic.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            // Exponential backoff retry logic
+            let retries = 5;
+            let delays = [1000, 2000, 4000, 8000, 16000];
+            
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    if (data.candidates && data.candidates[0].content.parts[0].text) {
+                        return data.candidates[0].content.parts[0].text;
+                    } else {
+                        throw new Error("Invalid response format");
+                    }
+                } catch (e) {
+                    if (i === retries) throw e;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            renderExam();
+            startTimer();
+        };
+
+    </script>
+</body>
+</html>
